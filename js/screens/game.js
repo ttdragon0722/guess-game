@@ -8,6 +8,7 @@ import { createTilt, stepTilt, watchTilt } from '../tilt.js';
 
 const COUNTDOWN = 3;
 const COUNTDOWN_STEP_MS = 900;
+const NOTICE_MS = 2500; // 加上倒數約 5 秒,等瀏覽器的全螢幕提示消失
 const TICK_MS = 100;
 const URGENT_SECONDS = 10;
 const ANSWER_GAP_MS = 500;
@@ -56,7 +57,7 @@ function renderEdges({ control, swapSides }) {
 }
 
 // 一局遊戲。onEnd 收到 { session, exited }。
-export function startRound({ deck, queue, colors, settings, audio, onSeen, onNotice, onEnd }) {
+export function startRound({ deck, queue, colors, settings, audio, onSeen, onNotice, onEnd, waitForNotice = false }) {
   const listeners = new AbortController();
   const { signal } = listeners;
   let session = createSession(queue);
@@ -172,6 +173,12 @@ export function startRound({ deck, queue, colors, settings, audio, onSeen, onNot
     timer = setInterval(tick, TICK_MS);
   }
 
+  function prepare() {
+    renderText('舉到額頭');
+    popNumber(elements.word);
+    timer = setTimeout(() => countDown(COUNTDOWN), NOTICE_MS);
+  }
+
   function countDown(number) {
     if (number === 0) return beginPlaying();
     renderText(String(number));
@@ -233,7 +240,8 @@ export function startRound({ deck, queue, colors, settings, audio, onSeen, onNot
   setHint('');
   bind();
   relayout();
-  countDown(COUNTDOWN);
+  if (waitForNotice) prepare();
+  else countDown(COUNTDOWN);
 
   return Object.freeze({ stop: () => { if (phase !== 'over') cleanUp(); } });
 }

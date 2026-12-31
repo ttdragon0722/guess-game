@@ -10,7 +10,7 @@ const pickDeck = async (page, name = '動物') => {
   await page.getByRole('button', { name }).click();
   await page.getByRole('button', { name: '開始' }).click();
 };
-const waitForPlay = (page) => expect(page.locator('#word')).not.toHaveText(/^\d?$/, { timeout: 8000 });
+const waitForPlay = (page) => expect(page.locator('#word')).not.toHaveText(/^(\d?|舉到額頭)$/, { timeout: 8000 });
 
 // 舞台左右側在直向畫面中對應螢幕的上下半部。
 const tapSide = (page, side) => {
@@ -31,7 +31,7 @@ test('點題庫先看說明,可以換一個或用返回鍵關閉', async ({ page
   await page.waitForTimeout(1100);
   await page.getByRole('button', { name: '歌詞猜歌' }).click();
   await expect(page.locator('#deck-info')).toBeVisible();
-  await expect(page.locator('#info-count')).toHaveText('115 題');
+  await expect(page.locator('#info-count')).toHaveText('125 題');
   await expect(page.locator('#info-howto')).toContainText('歌名');
   await expect(page.locator('#info-start')).toBeFocused();
   await page.getByRole('button', { name: '換一個' }).click();
@@ -59,10 +59,13 @@ test('完整一局:作答、時間到、結算、再玩一次、換題庫', asyn
   await expect(page.locator('#results-score')).toHaveText('1');
   await expect(page.locator('#results-lists')).toContainText('正確 1 題');
   await expect(page.locator('#results-lists')).toContainText('PASS 1 題');
+  expect(await page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
   await page.getByRole('button', { name: '再玩一次' }).click();
+  await expect(page.locator('#word')).toHaveText('3', { timeout: 2000 }); // 已在全螢幕,不必再等提示
   await waitForPlay(page);
   await page.goBack();
   await expect(page.locator('#home')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(false);
 });
 
 test('兩側色條位在畫面左右兩端', async ({ page }) => {
@@ -166,7 +169,7 @@ test('每題文字都不超出畫面', async ({ page }) => {
     await document.fonts.ready;
     const area = document.getElementById('word-area');
     const { decks } = await (await fetch('/data/index.json')).json();
-    const all = await Promise.all(decks.map(async (id) => (await (await fetch(`/data/${id}.json`)).json()).words
+    const all = await Promise.all(decks.map(async (id) => ((await (await fetch(`/data/${id}.json`)).json()).words ?? [])
       .map((entry) => (typeof entry === 'string' ? entry : entry.word))));
     const probe = document.createElement('div');
     probe.className = 'word';
@@ -188,5 +191,27 @@ test('離線仍可開啟並載入題庫', async ({ page, context }) => {
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('.band')).toHaveCount(15);
+  await expect(page.locator('.band')).toHaveCount(18);
+});
+
+test('首頁手動進入全螢幕後,開局不必等提示,回首頁也不會退出', async ({ page }) => {
+  const isFullscreen = () => page.evaluate(() => Boolean(document.fullscreenElement));
+  await page.goto('/');
+  await page.waitForTimeout(1500);
+  const button = page.locator('#toggle-fullscreen');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await page.screenshot({ path: `test-results/full-${page.viewportSize().width}.png` });
+  await page.getByRole('button', { name: '動物' }).click();
+  await page.waitForTimeout(600);
+  await page.locator('#info-start').click();
+  await expect(page.locator('#word')).toHaveText('3', { timeout: 2000 });
+  await waitForPlay(page);
+  await page.goBack();
+  await expect(page.locator('#home')).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(await isFullscreen()).toBe(true);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  expect(await isFullscreen()).toBe(false);
 });

@@ -1,7 +1,6 @@
-import { plainText, widthOf } from './fit-text.js';
+import { colorFor, isCustomId } from './custom-decks.js';
+import { BOOST_WEIGHT, isValidWord, parseLines } from './deck-text.js';
 
-export const MAX_WORD_LENGTH = 8; // 中文字數上限
-export const MAX_WORD_WIDTH = 12; // 英文比較窄,例如 Stack Overflow 也放得下
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 const DECK_ID = /^[a-z0-9-]+$/;
 const DEFAULT_HOW_TO = '隊友用比的或描述，不能說出題目裡的字。';
@@ -15,12 +14,6 @@ function toEntry(item) {
   }
   return null;
 }
-
-const isValidWord = (word) => {
-  const text = plainText(word).trim();
-  const wideChars = [...text].filter((char) => char.charCodeAt(0) >= 0x80).length;
-  return text.length > 0 && wideChars <= MAX_WORD_LENGTH && widthOf(text) <= MAX_WORD_WIDTH;
-};
 
 // boosts 讓部分題目更常出現:[{ "weight": 4, "words": ["題目"] }]
 function parseWeights(boosts, words, id) {
@@ -69,18 +62,80 @@ async function fetchJson(path) {
   return response.json();
 }
 
+const MIXED_WEIGHT = 1;
+
+// 把手機裡加的題目併進題庫。
+function extendDeck(deck, extension) {
+  if (!extension) return deck;
+  const { entries } = parseLines(extension.text, deck.words);
+  const pairsOf = (pick, value) => Object.fromEntries(entries.filter(pick).map((entry) => [entry.word, value(entry)]));
+  return Object.freeze({
+    ...deck,
+    words: Object.freeze([...deck.words, ...entries.map(({ word }) => word)]),
+    hints: Object.freeze({ ...deck.hints, ...pairsOf(({ hint }) => hint, ({ hint }) => hint) }),
+    weights: Object.freeze({ ...deck.weights, ...pairsOf(({ boosted }) => boosted, () => BOOST_WEIGHT) }),
+  });
+}
+
+// include 的題庫沒有自己的題目,而是混合其他題庫。沒有提示的題目會顯示來源。
+// 自己的 boosts 會蓋過來源的權重,例如把冷門歌調低。
+function mixDecks(raw, id, decks) {
+  const sources = decks.filter((deck) => raw.include.includes(deck.id));
+  const words = sources.flatMap((deck) => deck.words.map((word) => ({ word, hint: deck.hints[word] ?? deck.name })));
+  const boosts = sources.flatMap((deck) => deck.words.map((word) => ({ weight: deck.weights[word] ?? MIXED_WEIGHT, words: [word] })));
+  const inherited = boosts.filter(({ weight }) => weight !== MIXED_WEIGHT);
+  return parseDeck({ ...raw, words, boosts: [...inherited, ...(raw.boosts ?? [])] }, id);
+}
+
+function parseCustom({ id, name, emoji, text }) {
+  const { entries } = parseLines(text);
+  return parseDeck({
+    name, emoji, color: colorFor(id), words: entries,
+    about: '你在這支手機上新增的題庫。',
+    boosts: [{ weight: BOOST_WEIGHT, words: entries.filter(({ boosted }) => boosted).map(({ word }) => word) }],
+  }, id);
+}
+
 // 單一題庫壞掉不影響其他題庫。
-export async function loadDecks() {
+function buildEach(items, build) {
+  return items.flatMap((item) => {
+    try {
+      return [build(item)];
+    } catch (error) {
+      console.error(error);
+      return [];
+    }
+  });
+}
+
+// mine 是存在手機裡的題庫和加題。
+export function composeDecks(sources, mine = []) {
+  const extensionOf = (id) => mine.find((item) => item.id === id);
+  const isMixed = ({ raw }) => Array.isArray(raw?.include);
+  const plain = buildEach(sources.filter((source) => !isMixed(source)), ({ id, raw }) => extendDeck(parseDeck(raw, id), extensionOf(id)));
+  const mixed = buildEach(sources.filter(isMixed), ({ id, raw }) => extendDeck(mixDecks(raw, id, plain), extensionOf(id)));
+  const custom = buildEach(mine.filter(({ id }) => isCustomId(id)), parseCustom);
+  const builtIn = sources.flatMap(({ id }) => [...plain, ...mixed].filter((deck) => deck.id === id));
+  return { decks: [...custom, ...builtIn], failedCount: sources.length - builtIn.length };
+}
+
+export async function fetchSources() {
   const index = await fetchJson('data/index.json');
   if (!Array.isArray(index?.decks)) throw new Error('data/index.json 缺少 decks');
   const results = await Promise.allSettled(index.decks.map(async (id) => {
     if (!DECK_ID.test(id)) throw new Error(`題庫代號不合法:${id}`);
-    return parseDeck(await fetchJson(`data/${id}.json`), id);
+    return { id, raw: await fetchJson(`data/${id}.json`) };
   }));
   const failed = results.filter(({ status }) => status === 'rejected');
   failed.forEach(({ reason }) => console.error(reason));
   return {
-    decks: results.filter(({ status }) => status === 'fulfilled').map(({ value }) => value),
+    sources: results.filter(({ status }) => status === 'fulfilled').map(({ value }) => value),
     failedCount: failed.length,
   };
+}
+
+export async function loadDecks(mine = []) {
+  const { sources, failedCount } = await fetchSources();
+  const composed = composeDecks(sources, mine);
+  return { decks: composed.decks, failedCount: failedCount + composed.failedCount };
 }

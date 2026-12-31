@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { leaveFullscreen } from '../../js/device.js';
+import { enterFullscreen, leaveFullscreen, restFullscreen, willShowFullscreenNotice } from '../../js/device.js';
 
-function fakeDevice({ fullscreen = true, lockFails = false } = {}) {
+function fakeDevice({ fullscreen = true, lockFails = false, installed = false } = {}) {
   const calls = [];
   globalThis.screen = {
     orientation: {
@@ -13,7 +13,10 @@ function fakeDevice({ fullscreen = true, lockFails = false } = {}) {
       unlock: () => calls.push('unlock'),
     },
   };
-  globalThis.document = { fullscreenElement: fullscreen ? {} : null, exitFullscreen: async () => calls.push('exit') };
+  globalThis.matchMedia = () => ({ matches: installed || fullscreen });
+  globalThis.document = {
+    documentElement: { requestFullscreen: async () => calls.push('request') },
+    fullscreenElement: fullscreen ? {} : null, exitFullscreen: async () => calls.push('exit') };
   return calls;
 }
 
@@ -33,4 +36,23 @@ test('不在全螢幕時只解鎖', async () => {
   const calls = fakeDevice({ fullscreen: false });
   await leaveFullscreen();
   assert.deepEqual(calls, ['unlock']);
+});
+
+test('只有從瀏覽器第一次進入全螢幕才會有提示', async () => {
+  const browser = fakeDevice({ fullscreen: false });
+  assert.equal(willShowFullscreenNotice(), true);
+  await enterFullscreen();
+  assert.deepEqual(browser, ['request', 'lock:landscape']);
+  for (const device of [{ fullscreen: true }, { fullscreen: false, installed: true }]) {
+    const calls = fakeDevice(device);
+    assert.equal(willShowFullscreenNotice(), false);
+    await enterFullscreen();
+    assert.deepEqual(calls, ['lock:landscape']);
+  }
+});
+
+test('結算時留在全螢幕,只轉回直向', async () => {
+  const calls = fakeDevice();
+  await restFullscreen();
+  assert.deepEqual(calls, ['lock:portrait']);
 });

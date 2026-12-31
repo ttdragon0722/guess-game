@@ -14,7 +14,9 @@ export function load(key, fallback) {
 export function save(key, value) {
   try {
     localStorage.setItem(PREFIX + key, JSON.stringify(value));
+    return true;
   } catch (error) {
     console.warn(`儲存 ${key} 失敗`, error);
+    return false;
   }
 }

@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/screens.css">
   <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/editor.css">
   <script src="vendor/gsap.min.js" defer></script>
   <script type="module" src="js/main.js"></script>
 </head>
@@ -26,7 +27,11 @@
       <h1>Guess Game</h1>
       <button type="button" class="settings-button" id="open-settings">設定</button>
     </header>
-    <p class="home-hint" id="home-hint">選一個題庫，把手機舉到額頭。</p>
+    <div class="home-tools">
+      <p class="home-hint" id="home-hint">選一個題庫，把手機舉到額頭。</p>
+      <button type="button" class="fullscreen-button" id="toggle-fullscreen" aria-pressed="false" hidden>全螢幕</button>
+      <button type="button" class="add-deck" id="add-deck">＋ 新增</button>
+    </div>
     <nav class="bands" id="bands" aria-label="題庫"></nav>
   </main>
 
@@ -42,6 +47,7 @@
       <h3>怎麼玩</h3>
       <p id="info-howto"></p>
       <p class="sheet-rule">每局 <span id="info-seconds"></span> 秒，可以到設定修改。</p>
+      <button type="button" class="sheet-edit" id="info-edit"></button>
       <div class="sheet-actions">
         <button type="button" class="pill sheet-back" id="info-back">換一個</button>
         <button type="button" class="pill sheet-start" id="info-start">開始</button>
@@ -105,10 +111,38 @@
       <p class="results-score"><strong id="results-score"></strong><span>分</span></p>
     </header>
     <div class="results-lists" id="results-lists"></div>
-    <footer class="results-actions">
+    <footer class="results-actions has-add">
       <button type="button" class="pill pill-main" id="play-again">再玩一次</button>
+      <button type="button" class="pill" id="add-words">＋ 加題目</button>
       <button type="button" class="pill" id="change-deck">換題庫</button>
     </footer>
+  </section>
+
+  <section id="editor" class="screen editor" hidden aria-labelledby="editor-title">
+    <header class="sub-header">
+      <h2 id="editor-title"></h2>
+      <button type="button" class="pill" id="close-editor">返回</button>
+    </header>
+    <form id="editor-form" autocomplete="off">
+      <div class="editor-identity" id="editor-identity">
+        <div><label for="editor-name">題庫名稱</label><input id="editor-name" maxlength="12"></div>
+        <div><label for="editor-emoji">圖示</label><input id="editor-emoji" maxlength="16" placeholder="✨"></div>
+      </div>
+      <label for="editor-text">題目</label>
+      <p class="editor-help">一行一題，最多 8 個中文字。想更常抽到就在開頭加 *，要給隊友提示就在後面加｜。</p>
+      <textarea id="editor-text" maxlength="20000" spellcheck="false" placeholder="*被詐騙的企鵝&#10;傅培梅｜名廚&#10;阿嬤的束褲"></textarea>
+      <p class="editor-status" id="editor-status" role="status"></p>
+      <div class="editor-ai">
+        <label for="prompt-topic">想不到題目？叫 AI 出</label>
+        <input id="prompt-topic" maxlength="100" placeholder="例如：雲科周邊美食">
+        <button type="button" class="pill" id="copy-prompt">複製 prompt</button>
+      </div>
+      <div class="editor-actions">
+        <button type="submit" class="pill pill-main" id="editor-save">儲存</button>
+        <button type="button" class="pill" id="editor-share">分享</button>
+      </div>
+      <button type="button" class="editor-delete" id="editor-delete"></button>
+    </form>
   </section>
 
   <div class="blob" id="blob" hidden></div>

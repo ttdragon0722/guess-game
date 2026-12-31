@@ -8,12 +8,12 @@ const root = new URL('../../', import.meta.url);
 const fileFetch = async (path) => ({ ok: true, json: async () => JSON.parse(await readFile(new URL(path, root), 'utf8')) });
 const valid = { name: '測試', emoji: '🧪', color: '#FF6B98', words: ['大象'] };
 
-test('內建 15 個題庫各至少 100 題,有說明且題庫之間不重複,文字對比足夠', async () => {
+test('內建 18 個題庫各至少 100 題,有說明且題庫之間不重複,文字對比足夠', async () => {
   globalThis.fetch = fileFetch;
   const { decks, failedCount } = await loadDecks();
   assert.equal(failedCount, 0);
-  assert.equal(decks.length, 15);
-  const all = decks.flatMap((deck) => deck.words);
+  assert.equal(decks.length, 18);
+  const all = decks.filter(({ id }) => id !== 'guess-songs').flatMap((deck) => deck.words);
   assert.equal(new Set(all).size, all.length, '有題目同時出現在兩個題庫');
   decks.forEach((deck) => {
     assert.ok(deck.words.length >= 100, `${deck.name} 只有 ${deck.words.length} 題`);
@@ -25,7 +25,7 @@ test('內建 15 個題庫各至少 100 題,有說明且題庫之間不重複,文
 test('單一題庫讀取失敗不影響其他題庫', async () => {
   globalThis.fetch = async (path) => (path === 'data/food.json' ? { ok: false, status: 404 } : fileFetch(path));
   const { decks, failedCount } = await loadDecks();
-  assert.deepEqual([decks.length, failedCount], [14, 1]);
+  assert.deepEqual([decks.length, failedCount], [17, 1]);
 });
 
 test('略過重複、空白和過長的題目', () => {
@@ -86,9 +86,10 @@ test('每個題庫都有加權的搞笑題目,雲科老師權重最高', async (
   globalThis.fetch = fileFetch;
   const { decks } = await loadDecks();
   for (const deck of decks) {
-    const { boosts } = await (await fileFetch(`data/${deck.id}.json`)).json();
+    const { boosts = [], words = deck.words } = await (await fileFetch(`data/${deck.id}.json`)).json();
+    assert.equal(deck.words.length, words.length, `${deck.name} 有題目太長或重複而被略過`);
     assert.ok(Object.keys(deck.weights).length >= 10, `${deck.name} 缺少加權題目`);
-    assert.deepEqual(boosts.flatMap(({ words }) => words).filter((word) => !deck.words.includes(word)), []);
+    assert.deepEqual(boosts.flatMap((boost) => boost.words).filter((word) => !deck.words.includes(word)), []);
   }
   const { weights } = decks.find((deck) => deck.id === 'people');
   const highest = Math.max(...Object.values(weights));

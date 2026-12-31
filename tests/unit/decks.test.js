@@ -8,11 +8,11 @@ const root = new URL('../../', import.meta.url);
 const fileFetch = async (path) => ({ ok: true, json: async () => JSON.parse(await readFile(new URL(path, root), 'utf8')) });
 const valid = { name: '測試', emoji: '🧪', color: '#FF6B98', words: ['大象'] };
 
-test('內建 18 個題庫各至少 100 題,有說明且題庫之間不重複,文字對比足夠', async () => {
+test('內建 20 個題庫各至少 100 題,有說明且題庫之間不重複,文字對比足夠', async () => {
   globalThis.fetch = fileFetch;
   const { decks, failedCount } = await loadDecks();
   assert.equal(failedCount, 0);
-  assert.equal(decks.length, 18);
+  assert.equal(decks.length, 20);
   const all = decks.filter(({ id }) => id !== 'guess-songs').flatMap((deck) => deck.words);
   assert.equal(new Set(all).size, all.length, '有題目同時出現在兩個題庫');
   decks.forEach((deck) => {
@@ -25,7 +25,7 @@ test('內建 18 個題庫各至少 100 題,有說明且題庫之間不重複,文
 test('單一題庫讀取失敗不影響其他題庫', async () => {
   globalThis.fetch = async (path) => (path === 'data/food.json' ? { ok: false, status: 404 } : fileFetch(path));
   const { decks, failedCount } = await loadDecks();
-  assert.deepEqual([decks.length, failedCount], [17, 1]);
+  assert.deepEqual([decks.length, failedCount], [19, 1]);
 });
 
 test('略過重複、空白和過長的題目', () => {

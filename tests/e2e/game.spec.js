@@ -191,7 +191,7 @@ test('離線仍可開啟並載入題庫', async ({ page, context }) => {
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('.band')).toHaveCount(18);
+  await expect(page.locator('.band')).toHaveCount(20);
 });
 
 test('首頁手動進入全螢幕後,開局不必等提示,回首頁也不會退出', async ({ page }) => {

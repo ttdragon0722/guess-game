@@ -28,7 +28,7 @@ test('自訂題庫排在最前面,加題會併入內建題庫和混合題庫', (
   assert.deepEqual(decks.map(({ id }) => id), ['my-1', 'mix', 'a', 'b']);
   assert.deepEqual(decks[0].weights, { 丙: 6 });
   assert.deepEqual(decks[1].words, ['甲', '丁', '乙']);
-  assert.deepEqual(decks[1].hints, { 甲: 'a', 丁: '新', 乙: '提示' });
+  assert.deepEqual(decks[1].hints, { 丁: '新', 乙: '提示' });
   assert.deepEqual(decks[1].weights, { 甲: 6, 丁: 6 });
 });
 
@@ -65,4 +65,32 @@ test('混合題庫可以調低來源題目的權重,來源題庫不受影響', (
   const sources = [source('mix', { include: ['a'], boosts: [{ weight: 0.2, words: ['甲'] }] }), source('a', { words: ['甲', '乙'], boosts: [{ weight: 6, words: ['甲', '乙'] }] })];
   const { decks } = composeDecks(sources);
   assert.deepEqual(decks.map(({ weights }) => weights), [{ 甲: 0.2, 乙: 6 }, { 甲: 6, 乙: 6 }]);
+});
+
+test('混合題庫可以把歌詞題改成歌名,重複的歌合併', () => {
+  const sources = [
+    source('mix', { include: ['a', 'b'], titleFromHint: ['b'] }),
+    source('a', { words: ['雙截棍', '晴天'] }),
+    source('b', { words: [{ word: '哼哼哈兮', hint: '《雙截棍》周杰倫' }, { word: '一般題' }], boosts: [{ weight: 6, words: ['哼哼哈兮'] }] }),
+  ];
+  const { decks: [mix, , lyrics] } = composeDecks(sources);
+  assert.deepEqual(mix.words, ['雙截棍', '晴天', '一般題']);
+  assert.deepEqual(mix.hints, { 雙截棍: '周杰倫' });
+  assert.deepEqual(mix.weights, { 雙截棍: 6 });
+  assert.deepEqual(lyrics.words, ['哼哼哈兮', '一般題']);
+});
+
+test('猜歌大亂鬥的題目沒有歌詞,也沒有題目被略過', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const read = async (id) => JSON.parse(await readFile(new URL(`../../data/${id}.json`, import.meta.url), 'utf8'));
+  const ids = ['guess-songs', 'songs', 'kpop', 'jpop', 'lyrics'];
+  const { decks } = composeDecks(await Promise.all(ids.map(async (id) => ({ id, raw: await read(id) }))));
+  const [mix, ...others] = decks;
+  const lyrics = others.at(-1);
+  const titles = lyrics.words.map((word) => lyrics.hints[word].match(/《(.+)》/)[1]);
+  assert.deepEqual(titles.filter((title) => !mix.words.includes(title)), []);
+  assert.deepEqual(lyrics.words.filter((word) => mix.words.includes(word)), []);
+  assert.equal(mix.hints['雙截棍'], '周杰倫');
+  const notes = Object.values(mix.hints);
+  assert.deepEqual(notes.filter((note) => /[《：]/.test(note)), []);
 });

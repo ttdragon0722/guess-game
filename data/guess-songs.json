@@ -4,9 +4,10 @@
   "name": "猜歌大亂鬥",
   "emoji": "🎧",
   "color": "#3D1A78",
-  "about": "華語金曲、K-pop、J-pop 和歌詞全部混在一起。只想玩其中一種，就選下面各自的題庫。",
-  "howTo": "題目是歌名就哼旋律。下方小字有《》的是歌詞，念出來讓對方猜歌名。",
+  "about": "華語金曲、K-pop、J-pop 和歌詞猜歌裡的歌全部混在一起，題目都是歌名。只想玩其中一種，就選下面各自的題庫。",
+  "howTo": "用「啦啦啦」哼旋律讓對方猜歌名，不能唱出歌名裡的字。下方小字是歌手，可以當提示。",
   "include": ["songs", "kpop", "jpop", "lyrics"],
+  "titleFromHint": ["lyrics"],
   "boosts": [
     { "weight": 0.2, "words": ["3D", "Like Crazy", "Slow Dancing", "BOOMBAYAH", "Lovesick Girls", "On The Ground", "Mantra", "like JENNIE", "LALISA", "ROCKSTAR", "Signal", "Knock Knock", "YES or YES", "Like OOH-AHH", "Strategy", "Alcohol-Free", "ETA", "How Sweet", "Bubble Gum", "Kitsch", "Baddie", "HEYA", "REBEL HEART", "EASY", "CRAZY", "SPAGHETTI", "Savage", "Spicy", "Drama", "Black Mamba", "Armageddon", "Nxde", "LATATA", "Super Lady", "ICY", "LOCO", "Not Shy", "Red Flavor", "Bad Boy", "Dumb Dumb", "Zimzalabim", "Genie", "Oh!", "The Boys", "I Got a Boy", "Run Devil Run", "BONAMANA", "Mr. Simple", "Replay", "LOSER", "IF YOU", "Haru Haru", "Crooked", "POWER", "Heartbreaker", "Lonely", "Come Back Home", "That That", "Tell Me", "So Hot", "Lovey-Dovey", "Mister", "Bubble Pop!", "Call Me Baby", "Love Shot", "Monster", "Super", "HOT", "MANIAC", "LALALALA", "S-Class", "Palette", "Celebrity", "LILAC", "UP & DOWN", "DRIP", "Sticky", "Any Song", "HIP", "REALLY REALLY", "Touch My Body", "Heart Attack", "勇者", "祝福", "感電", "馬與鹿", "Flamingo", "Peace Sign", "IRIS OUT", "地球儀", "踊", "我是最強", "I LOVE...", "Subtitle", "宿命", "Mixed Nuts", "一途", "SPECIALZ", "飛行艇", "Sparkle", "鈴芽", "Automatic", "One Last Kiss", "初戀", "GLAMOROUS SKY", "Brave Shine", "Betelgeuse", "裸之心", "你不聽搖滾樂", "怪獸的花之歌", "青與夏", "Inferno", "Soranji", "死了算了", "Matsuri", "Kirari", "Otonoke", "聖誕歌", "水平線", "高嶺的花子小姐", "愛唄", "長久以來", "夜空的彼方", "Happiness", "One Love", "365天的紙飛機", "不協和音", "沉默的多數", "丸之內虐待狂", "歌舞伎町女王", "群青日和", "Hero", "SEASONS", "ENDLESS RAIN", "紅", "Rusty Nail", "HONEY", "Driver's High", "虹", "HOWEVER", "誘惑", "Robinson", "櫻桃", "HANABI", "innocent world", "Sign", "RPG", "Habit", "Dragon Night", "The Beginning", "完全感覺Dreamer", "獻上充滿愛的花束", "DESIRE", "少女A", "地上之星", "YELL", "藍鳥", "Silhouette", "Candy Candy", "Polyrhythm", "Dream Fighter", "請給我巧克力", "U.S.A.", "SUN", "少年時代", "花", "上海Honey", "輕閉雙眼", "古老的大鐘", "三日月", "TSUNAMI", "酒紅色的心", "壞掉的收音機", "I LOVE YOU", "15之夜", "昴", "浪漫飛行", "Otonablue", "NIGHT DANCER", "晚餐歌", "我最可愛的地方", "世界第一公主殿下"] }
   ]

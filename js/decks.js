@@ -77,13 +77,33 @@ function extendDeck(deck, extension) {
   });
 }
 
-// include 的題庫沒有自己的題目,而是混合其他題庫。沒有提示的題目會顯示來源。
+// 歌詞題「哼哼哈兮|《雙截棍》周杰倫」改成題目是歌名、備註是歌手。
+function useTitle(entry) {
+  const [, title, artist] = entry.hint.match(/^《(.+)》(.*)$/) ?? [];
+  return title ? { ...entry, word: title, hint: artist.trim() } : entry;
+}
+
+// 同一首歌只留一題,保留第一個備註和最高的權重。
+function mergeEntries(entries) {
+  const merged = entries.reduce((map, entry) => {
+    const known = map.get(entry.word);
+    const next = known ? { ...known, hint: known.hint || entry.hint, weight: Math.max(known.weight, entry.weight) } : entry;
+    return new Map([...map, [entry.word, next]]);
+  }, new Map());
+  return [...merged.values()];
+}
+
+// include 的題庫沒有自己的題目,而是混合其他題庫。
 // 自己的 boosts 會蓋過來源的權重,例如把冷門歌調低。
 function mixDecks(raw, id, decks) {
   const sources = decks.filter((deck) => raw.include.includes(deck.id));
-  const words = sources.flatMap((deck) => deck.words.map((word) => ({ word, hint: deck.hints[word] ?? deck.name })));
-  const boosts = sources.flatMap((deck) => deck.words.map((word) => ({ weight: deck.weights[word] ?? MIXED_WEIGHT, words: [word] })));
-  const inherited = boosts.filter(({ weight }) => weight !== MIXED_WEIGHT);
+  const entries = sources.flatMap((deck) => {
+    const own = deck.words.map((word) => ({ word, hint: deck.hints[word] ?? '', weight: deck.weights[word] ?? MIXED_WEIGHT }));
+    return raw.titleFromHint?.includes(deck.id) ? own.map(useTitle) : own;
+  });
+  const merged = mergeEntries(entries);
+  const inherited = merged.filter(({ weight }) => weight !== MIXED_WEIGHT).map(({ word, weight }) => ({ weight, words: [word] }));
+  const words = merged.map(({ word, hint }) => ({ word, hint }));
   return parseDeck({ ...raw, words, boosts: [...inherited, ...(raw.boosts ?? [])] }, id);
 }
 

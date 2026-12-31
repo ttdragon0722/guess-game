@@ -1,5 +1,5 @@
 // 離線支援:先用快取立即開啟,同時在背景更新,下次開啟就是新版。
-const CACHE = 'guess-game-v6';
+const CACHE = 'guess-game-v7';
 const FONT = 'fonts/round-black.woff2';
 const FILES = [
   './', 'manifest.webmanifest', FONT, 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',

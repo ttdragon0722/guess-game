@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Guess Game</title>
+  <meta name="description" content="把手機舉到額頭，隊友比劃，你來猜。">
+  <meta name="theme-color" content="#FFD62E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Guess Game">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="preload" href="fonts/round-black.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="css/game.css">
+  <script src="vendor/gsap.min.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <main id="home" class="screen home">
+    <header class="home-header">
+      <h1>Guess Game</h1>
+      <button type="button" class="settings-button" id="open-settings">設定</button>
+    </header>
+    <p class="home-hint" id="home-hint">選一個題庫，把手機舉到額頭。</p>
+    <nav class="bands" id="bands" aria-label="題庫"></nav>
+  </main>
+
+  <section id="deck-info" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="info-name">
+    <div class="sheet-card" id="info-card">
+      <header class="sheet-head">
+        <h2 id="info-name"></h2>
+        <span class="sheet-emoji" id="info-emoji" aria-hidden="true"></span>
+      </header>
+      <p class="sheet-count" id="info-count"></p>
+      <h3>題目內容</h3>
+      <p id="info-about"></p>
+      <h3>怎麼玩</h3>
+      <p id="info-howto"></p>
+      <p class="sheet-rule">每局 <span id="info-seconds"></span> 秒，可以到設定修改。</p>
+      <div class="sheet-actions">
+        <button type="button" class="pill sheet-back" id="info-back">換一個</button>
+        <button type="button" class="pill sheet-start" id="info-start">開始</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="settings" class="screen settings" hidden aria-labelledby="settings-title">
+    <header class="sub-header">
+      <h2 id="settings-title">設定</h2>
+      <button type="button" class="pill" id="close-settings">完成</button>
+    </header>
+    <form id="settings-form">
+      <fieldset>
+        <legend>每局時間</legend>
+        <div class="choices" id="seconds-choices"></div>
+        <label class="custom-seconds" id="custom-seconds" hidden>
+          <input type="number" name="customSeconds" inputmode="numeric" min="10" max="600" step="5">
+          <span>秒（10～600）</span>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>操作方式</legend>
+        <div class="choices choices-two">
+          <label class="choice"><input type="radio" name="control" value="tap"><span>按左右</span></label>
+          <label class="choice"><input type="radio" name="control" value="tilt"><span>傾斜手機</span></label>
+        </div>
+        <div class="hands" id="hands">
+          <div data-hand="left"><small>左手按</small><strong></strong></div>
+          <div data-hand="right"><small>右手按</small><strong></strong></div>
+        </div>
+        <div class="hands" id="tilt-help">
+          <div class="is-pass"><small>往上翻</small><strong>PASS</strong></div>
+          <div class="is-correct"><small>往下翻</small><strong>正確</strong></div>
+        </div>
+        <label class="switch" id="swap-row"><span>左右對調</span><input type="checkbox" role="switch" name="swapSides"></label>
+      </fieldset>
+      <fieldset>
+        <legend>聲音</legend>
+        <label class="switch"><span>音效</span><input type="checkbox" role="switch" name="sound"></label>
+      </fieldset>
+    </form>
+  </section>
+
+  <section id="game" class="game" hidden aria-label="遊戲中">
+    <div class="stage" id="stage">
+      <div class="edge edge-left" aria-hidden="true"></div>
+      <div class="edge edge-right" aria-hidden="true"></div>
+      <div class="hud"><span id="game-score"></span><span id="game-time" class="time"></span></div>
+      <div class="word-area" id="word-area"><div class="word" id="word" aria-live="polite"></div></div>
+      <p class="hint" id="word-hint"></p>
+      <div class="flash" id="flash" aria-hidden="true"><span></span></div>
+      <div class="pause" id="pause" hidden><strong>暫停中</strong><span>點一下繼續</span></div>
+      <button type="button" class="exit" id="exit" aria-label="長按離開遊戲"><i></i><span>長按離開</span></button>
+    </div>
+  </section>
+
+  <section id="results" class="screen results" hidden aria-labelledby="results-title">
+    <header class="results-top">
+      <h2 id="results-title"></h2>
+      <p class="results-score"><strong id="results-score"></strong><span>分</span></p>
+    </header>
+    <div class="results-lists" id="results-lists"></div>
+    <footer class="results-actions">
+      <button type="button" class="pill pill-main" id="play-again">再玩一次</button>
+      <button type="button" class="pill" id="change-deck">換題庫</button>
+    </footer>
+  </section>
+
+  <div class="blob" id="blob" hidden></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

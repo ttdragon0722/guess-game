@@ -1,0 +1,132 @@
+/* 遊戲畫面:一律橫向。手機維持直向時 .is-rotated 會把舞台轉 90 度 */
+.game {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.stage {
+  --inset-left: var(--safe-left);
+  --inset-right: var(--safe-right);
+  --inset-top: var(--safe-top);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--stage-width);
+  height: var(--stage-height);
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+.stage.is-rotated {
+  --inset-left: var(--safe-top);
+  --inset-right: var(--safe-bottom);
+  --inset-top: var(--safe-right);
+  transform: translateX(var(--stage-height)) rotate(90deg);
+}
+
+.edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: calc(var(--edge-inset) + 26px);
+  color: #1c0f45;
+  font-size: 15px;
+  writing-mode: vertical-rl;
+}
+.edge-left { --edge-inset: var(--inset-left); left: 0; padding-left: var(--edge-inset); }
+.edge-right { --edge-inset: var(--inset-right); right: 0; padding-right: var(--edge-inset); }
+.edge[data-result='correct'] { background: var(--correct); }
+.edge[data-result='pass'] { background: var(--pass); }
+.stage.no-edges .edge { display: none; }
+
+.hud {
+  position: absolute;
+  top: calc(var(--inset-top) + 8px);
+  left: calc(var(--inset-left) + 44px);
+  right: calc(var(--inset-right) + 44px);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 40px;
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+.time { padding: 1px 14px; border-radius: 22px; }
+.time.is-urgent { background: #e3002b; color: #fff; font-size: 34px; box-shadow: 0 0 0 3px #fff; }
+
+.word-area {
+  position: absolute;
+  top: calc(var(--inset-top) + 50px);
+  bottom: 10px;
+  left: calc(var(--inset-left) + 32px);
+  right: calc(var(--inset-right) + 32px);
+  display: grid;
+  place-items: center;
+}
+/* 給隊友核對的答案,例如歌詞的歌名 */
+.stage.has-hint .word-area { bottom: 52px; }
+.hint {
+  position: absolute;
+  bottom: 12px;
+  left: calc(var(--inset-left) + 40px);
+  right: calc(var(--inset-right) + 40px);
+  margin: 0;
+  font-size: 22px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: .7;
+}
+.stage:not(.has-hint) .hint { display: none; }
+
+.word { line-height: 1.08; text-align: center; white-space: nowrap; will-change: transform, opacity; }
+.word span { display: block; }
+
+.flash {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #1c0f45;
+  font-size: calc(var(--stage-height) * .42);
+  opacity: 0;
+  pointer-events: none;
+}
+.flash[data-result='correct'] { background: var(--correct); }
+.flash[data-result='pass'] { background: var(--pass); }
+
+.exit {
+  position: absolute;
+  top: calc(var(--inset-top) + 6px);
+  right: calc(var(--inset-right) + 34px);
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: rgb(255 255 255 / .92);
+  color: #1c0f45;
+  font-size: 15px;
+  overflow: hidden;
+  touch-action: none;
+}
+.exit i { position: absolute; inset: 0; background: var(--pass); transform: scaleX(0); transform-origin: left; }
+.exit span { position: relative; }
+
+.pause {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  background: #1c0f45;
+  color: #fff;
+  font-size: 24px;
+}
+.pause strong { font-size: 72px; font-weight: inherit; line-height: 1.2; }

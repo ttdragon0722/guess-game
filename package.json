@@ -1,0 +1,16 @@
+{
+  "name": "guess-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "手機猜題派對遊戲",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test --experimental-test-coverage \"tests/unit/*.test.js\"",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "gsap": "^3.15.1"
+  }
+}

@@ -1,0 +1,159 @@
+/* 首頁:一疊滿版彩色題目卡,像收在盒子裡的字卡 */
+.home { display: flex; flex-direction: column; padding-inline: 0; padding-bottom: 0; }
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 calc(var(--safe-right) + 22px) 0 calc(var(--safe-left) + 22px);
+}
+.home h1 { font-size: clamp(34px, 10.5vw, 52px); line-height: 1; letter-spacing: -.02em; }
+.settings-button { min-height: 48px; padding: 0 20px; border-radius: 24px; background: var(--paper); font-size: 18px; }
+.home-hint { padding: 12px calc(var(--safe-right) + 22px) 20px calc(var(--safe-left) + 22px); font-size: 17px; line-height: 1.5; }
+
+/* clip 只裁掉發牌動畫,不像 hidden 會把卡片壓扁,題庫多時頁面可以捲動 */
+.bands { display: flex; flex: 1; flex-direction: column; overflow: clip; }
+.band {
+  position: relative;
+  display: flex;
+  flex: 1 0 86px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 86px;
+  margin-top: -26px;
+  padding: 0 calc(var(--safe-right) + 24px) 26px calc(var(--safe-left) + 26px);
+  border-radius: 30px 30px 0 0;
+  text-align: left;
+  overflow: hidden;
+}
+.band:first-child { margin-top: 0; }
+.band:last-child { padding-bottom: var(--safe-bottom); }
+.band-name { font-size: clamp(27px, 8vw, 36px); }
+.band-emoji { font-size: 50px; line-height: 1; transform: rotate(-8deg); }
+.band:nth-child(even) .band-emoji { transform: rotate(8deg); }
+.band:focus-visible { outline-offset: -8px; outline-color: currentColor; }
+
+/* 題庫說明:從底部升起的卡片,顏色跟著題庫 */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(28 15 69 / .5);
+}
+.sheet-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  padding: 26px calc(var(--safe-right) + 24px) calc(var(--safe-bottom) + 20px) calc(var(--safe-left) + 24px);
+  border-radius: 34px 34px 0 0;
+  background: var(--deck);
+  color: var(--deck-text);
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-head h2 { font-size: clamp(34px, 10vw, 46px); line-height: 1.1; }
+.sheet-emoji { font-size: 60px; line-height: 1; transform: rotate(-8deg); }
+.sheet-count { margin-top: 2px; font-size: 18px; }
+.sheet h3 { margin: 22px 0 6px; font-size: 18px; font-weight: inherit; opacity: .75; }
+.sheet p { font-size: 19px; line-height: 1.6; }
+.sheet .sheet-rule { margin-top: 18px; font-size: 16px; opacity: .75; }
+.sheet-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 24px; }
+.sheet-actions .pill { min-height: 62px; border-radius: 31px; font-size: 21px; }
+.sheet-back { background: transparent; box-shadow: inset 0 0 0 3px currentColor; }
+.sheet-start { background: var(--deck-text); color: var(--deck); }
+
+/* 設定 */
+.settings { background: #bfeeff; }
+.sub-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+.sub-header h2 { font-size: 38px; line-height: 1; }
+.settings form { max-width: 560px; margin: 0 auto; }
+fieldset { min-width: 0; margin: 0 0 32px; padding: 0; border: 0; }
+legend { padding: 0 0 12px; font-size: 20px; }
+
+.choices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.choices-two { grid-template-columns: repeat(2, 1fr); }
+.choice { position: relative; display: block; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span {
+  display: grid;
+  place-items: center;
+  min-height: 58px;
+  border-radius: 18px;
+  background: var(--paper);
+  font-size: 19px;
+}
+.choice input:checked + span { background: var(--ink); color: var(--paper); }
+.choice input:focus-visible + span { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+.custom-seconds { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 18px; }
+.custom-seconds input { width: 120px; min-height: 58px; border: 0; border-radius: 18px; background: var(--paper); font-size: 26px; text-align: center; }
+
+.hands { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; border-radius: 24px; overflow: hidden; }
+.hands div { display: grid; gap: 2px; padding: 18px 10px; text-align: center; }
+.hands small { font-size: 16px; }
+.hands strong { font-size: 30px; font-weight: inherit; }
+.is-correct { background: var(--correct); }
+.is-pass { background: var(--pass); }
+
+.switch { display: flex; align-items: center; justify-content: space-between; min-height: 60px; font-size: 19px; cursor: pointer; }
+.switch input {
+  position: relative;
+  width: 68px;
+  height: 40px;
+  margin: 0;
+  border-radius: 20px;
+  background: #7fa9bb;
+  appearance: none;
+  cursor: pointer;
+  transition: background-color .2s;
+}
+.switch input::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--paper);
+  transition: transform .2s;
+}
+.switch input:checked { background: var(--ink); }
+.switch input:checked::after { transform: translateX(28px); }
+
+/* 結算 */
+.results { display: flex; flex-direction: column; padding: 0; background: var(--paper); }
+.results-top {
+  padding: calc(var(--safe-top) + 28px) 24px 26px;
+  border-radius: 0 0 40px 40px;
+  background: var(--deck);
+  color: var(--deck-text);
+  text-align: center;
+}
+.results-top h2 { font-size: 24px; }
+.results-score { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+.results-score strong { font-size: 132px; font-weight: inherit; line-height: 1.1; }
+.results-score span { font-size: 30px; }
+.results-lists { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 26px 24px 8px; }
+.results-lists h3 { display: inline-block; margin: 0 0 12px; padding: 7px 16px; border-radius: 16px; font-size: 18px; font-weight: inherit; }
+.results-lists ul { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 28px; padding: 0; list-style: none; font-size: 23px; line-height: 1.4; }
+.results-lists small { display: block; font-size: 15px; opacity: .65; }
+.results-empty { font-size: 20px; line-height: 1.6; text-align: center; }
+.results-actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 10px;
+  padding: 12px 22px calc(var(--safe-bottom) + 18px);
+  background: var(--paper);
+}
+.results-actions .pill { min-height: 62px; border-radius: 31px; }
+.results-actions .pill:not(.pill-main) { background: var(--sun); }
+
+@media (prefers-reduced-motion: reduce) {
+  .switch input, .switch input::after { transition: none; }
+}

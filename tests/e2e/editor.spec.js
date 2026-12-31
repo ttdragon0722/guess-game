@@ -23,7 +23,7 @@ test('新增題庫、保留草稿、重新整理還在、可以玩、可以刪�
   await expect(page.locator('#editor-name')).toHaveValue('測試梗');
   await page.waitForTimeout(500);
   await page.locator('#editor-save').click();
-  await expect(page.locator('.band')).toHaveCount(21);
+  await expect(page.locator('.band')).toHaveCount(22);
   await openHome(page);
   await page.getByRole('button', { name: '測試梗' }).click();
   await expect(page.locator('#info-count')).toHaveText('1 題');
@@ -39,7 +39,7 @@ test('新增題庫、保留草稿、重新整理還在、可以玩、可以刪�
   await page.locator('#editor-delete').click();
   await page.locator('#editor-delete').click();
   await expect(page.locator('#home')).toBeVisible();
-  await expect(page.locator('.band')).toHaveCount(20);
+  await expect(page.locator('.band')).toHaveCount(21);
 });
 
 test('可以在內建題庫加題目,並複製 prompt', async ({ page, context }) => {

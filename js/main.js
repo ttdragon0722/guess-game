@@ -10,13 +10,15 @@ import { renderResults } from './screens/results.js';
 import { createDeckInfo } from './screens/deck-info.js';
 import { createEditor } from './screens/editor.js';
 import { createSettingsScreen } from './screens/settings-screen.js';
+import { createTour } from './screens/tour.js';
 import { CONTROL_TAP, CONTROL_TILT, normalizeSettings } from './settings.js';
 import { decodeShare, isShareHash } from './share.js';
 import { load, save } from './storage.js';
 import { requestTiltPermission } from './tilt.js';
 
 const byId = (id) => document.getElementById(id);
-const SCREENS = ['home', 'settings', 'game', 'results', 'editor'];
+const SCREENS = ['home', 'settings', 'game', 'results', 'editor', 'tour'];
+const TOUR_SEEN = 'tour-seen';
 const TILT_DENIED = '沒有取得傾斜權限，已改用按左右。';
 
 let settings = normalizeSettings(load('settings', null));
@@ -32,9 +34,14 @@ const audio = createAudio(() => settings.sound);
 const notify = (message) => showToast(byId('toast'), message);
 let deckInfo = null; // 和 editor 都在 bindNavigation 中建立
 let editor = null;
+let tour = null;
 
 function show(name) {
   deckInfo?.hide();
+  if (!byId('tour').hidden) {
+    tour.stop();
+    save(TOUR_SEEN, true);
+  }
   SCREENS.forEach((id) => { byId(id).hidden = id !== name; });
   window.scrollTo(0, 0);
 }
@@ -163,6 +170,35 @@ async function startDeck(deck, origin) {
   });
 }
 
+async function requestTilt() {
+  const granted = await requestTiltPermission();
+  if (!granted) notify(TILT_DENIED);
+  return granted;
+}
+
+function openTour() {
+  leaveHome();
+  show('tour');
+  tour.open();
+}
+
+function bindTour() {
+  tour = createTour({
+    getSettings: () => settings,
+    getDecks: () => decks,
+    onControl: async (control) => {
+      const allowed = control !== CONTROL_TILT || await requestTilt();
+      updateSettings(normalizeSettings({ ...settings, control: allowed ? control : CONTROL_TAP }));
+    },
+    onPick: (deck) => {
+      show('home');
+      deckInfo.open(deck);
+    },
+    onClose: backHome,
+  });
+  byId('replay-tour').addEventListener('click', openTour);
+}
+
 function bindNavigation() {
   deckInfo = createDeckInfo({ getSeconds: () => settings.seconds, onStart: startDeck, onClose: backHome, onEdit: editDeck });
   editor = createEditor({
@@ -181,11 +217,7 @@ function bindNavigation() {
   const settingsScreen = createSettingsScreen({
     getSettings: () => settings,
     onChange: updateSettings,
-    requestTilt: async () => {
-      const granted = await requestTiltPermission();
-      if (!granted) notify(TILT_DENIED);
-      return granted;
-    },
+    requestTilt,
   });
   byId('open-settings').addEventListener('click', () => {
     leaveHome();
@@ -212,6 +244,7 @@ function bindNavigation() {
 async function start() {
   if (history.state?.inside) history.replaceState(null, '');
   bindNavigation();
+  bindTour();
   bindFullscreenButton();
   try {
     const loaded = await fetchSources();
@@ -219,7 +252,8 @@ async function start() {
     const { bands, failedCount } = renderDecks();
     if (decks.length === 0) throw new Error('沒有可用的題庫');
     dealBands(bands);
-    openShared();
+    if (isShareHash(location.hash)) openShared(); // 先看朋友分享的題庫,導覽留到下次
+    else if (!load(TOUR_SEEN, false)) openTour();
     const missing = loaded.failedCount + failedCount;
     if (missing > 0) notify(`有 ${missing} 個題庫讀取失敗，其他題庫可以正常玩。`);
   } catch (error) {

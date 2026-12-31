@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/screens.css">
   <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="css/editor.css">
+  <link rel="stylesheet" href="css/tour.css">
   <script src="vendor/gsap.min.js" defer></script>
   <script type="module" src="js/main.js"></script>
 </head>
@@ -35,6 +36,42 @@
     <a class="dont-link" href="dont/"><span>不要做挑戰</span><span aria-hidden="true">🙅</span></a>
     <nav class="bands" id="bands" aria-label="題庫"></nav>
   </main>
+
+  <section id="tour" class="screen tour" hidden aria-label="導覽">
+    <header class="tour-top">
+      <span id="tour-progress"></span>
+      <button type="button" class="tour-skip" id="tour-skip">跳過</button>
+    </header>
+    <div class="tour-page tour-how" data-tour-page>
+      <h2 tabindex="-1"><span>手機舉到額頭，</span><span>隊友演，</span><span>你來猜</span></h2>
+      <div class="choices choices-two tour-choices" role="radiogroup" aria-label="操作方式">
+        <label class="choice"><input type="radio" name="tourControl" value="tap"><span>按左右</span></label>
+        <label class="choice"><input type="radio" name="tourControl" value="tilt"><span>傾斜手機</span></label>
+      </div>
+      <div class="tour-demo" aria-hidden="true">
+        <div class="tour-phone" id="tour-phone"><i class="tour-edge" data-demo-edge="left"></i><i class="tour-edge" data-demo-edge="right"></i><span data-demo-word></span><i class="tour-finger" data-demo-finger></i></div>
+      </div>
+      <p class="tour-note" id="tour-control-note" role="status"></p>
+    </div>
+    <div class="tour-page" data-tour-page hidden>
+      <h2 tabindex="-1">這些都能設定</h2>
+      <p>按首頁右上角的「設定」就能改。</p>
+      <dl class="tour-settings" id="tour-settings"></dl>
+    </div>
+    <div class="tour-page" data-tour-page hidden>
+      <h2 tabindex="-1" id="tour-deck-count"></h2>
+      <p>想自己出題，按首頁的「＋ 新增」。</p>
+      <ul class="tour-decks" id="tour-decks"></ul>
+    </div>
+    <div class="tour-page" data-tour-page hidden>
+      <h2 tabindex="-1">先玩這幾個</h2>
+      <div class="tour-picks" id="tour-picks"></div>
+    </div>
+    <div class="tour-actions">
+      <button type="button" class="pill" id="tour-back">上一步</button>
+      <button type="button" class="pill" id="tour-next"></button>
+    </div>
+  </section>
 
   <section id="deck-info" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="info-name">
     <div class="sheet-card" id="info-card">
@@ -90,6 +127,7 @@
         <legend>聲音</legend>
         <label class="switch"><span>音效</span><input type="checkbox" role="switch" name="sound"></label>
       </fieldset>
+      <button type="button" class="pill settings-tour" id="replay-tour">重看導覽</button>
     </form>
   </section>
 

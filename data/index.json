@@ -1,6 +1,9 @@
 {
   "version": 1,
   "decks": [
+    "people",
+    "guess-songs",
+    "adult",
     "animals",
     "food",
     "jobs",
@@ -11,16 +14,13 @@
     "memes",
     "movies",
     "anime",
-    "people",
     "singers",
-    "guess-songs",
     "songs",
     "kpop",
     "jpop",
     "lyrics",
     "idioms",
     "coding",
-    "accounting",
-    "adult"
+    "accounting"
   ]
 }

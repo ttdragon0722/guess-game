@@ -153,7 +153,7 @@ test('設定會保存,自訂秒數會限制範圍', async ({ page }) => {
   await page.locator('[name=customSeconds]').fill('5');
   await page.locator('[name=customSeconds]').blur();
   await expect(page.locator('[name=customSeconds]')).toHaveValue('10');
-  await page.getByLabel('傾斜手機').click();
+  await page.getByRole('radio', { name: '傾斜手機' }).click();
   await expect(page.locator('#tilt-help')).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: '設定' }).click();

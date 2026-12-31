@@ -25,3 +25,6 @@
 
 .results-actions.has-add { grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; }
 .results-actions.has-add .pill { padding: 0 8px; font-size: 18px; }
+
+/* 首頁通往「不要做挑戰」的入口 */
+.dont-link { display: flex; align-items: center; justify-content: space-between; min-height: 72px; margin: 0 calc(var(--safe-right) + 22px) 20px calc(var(--safe-left) + 22px); padding: 0 22px; border-radius: 26px; background: #e3002b; color: #fff; font-size: 26px; text-decoration: none; }

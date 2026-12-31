@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>不要做挑戰｜Guess Game</title>
+  <meta name="description" content="手機舉在額頭，大家聊天騙你做出不能做的事。">
+  <meta name="theme-color" content="#E3002B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="preload" href="../fonts/round-black.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/screens.css">
+  <link rel="stylesheet" href="../css/game.css">
+  <link rel="stylesheet" href="../css/dont.css">
+  <script src="../vendor/gsap.min.js" defer></script>
+  <script type="module" src="../js/dont/main.js"></script>
+</head>
+<body>
+  <main id="setup" class="screen dont-setup" hidden>
+    <a class="dont-back" href="../">回首頁</a>
+    <h1>不要做挑戰</h1>
+    <ol>
+      <li>把手機舉在額頭，螢幕朝外，自己不能看。</li>
+      <li>大家照常聊天，騙他做出螢幕上的事。</li>
+      <li>他做了，隊友就長按「失敗」；想換題就長按「PASS」。</li>
+    </ol>
+    <p>手機倒下、鎖螢幕或關掉都沒關係，會回到同一題。</p>
+    <button type="button" class="pill pill-main" id="start" disabled>開始</button>
+  </main>
+
+  <section id="play" class="game" hidden aria-label="遊戲中">
+    <div class="stage dont-stage" id="stage">
+      <div class="hud"><span id="fails"></span></div>
+      <p class="dont-label">不要</p>
+      <div class="word-area" id="word-area"><div class="word" id="word"></div></div>
+      <button type="button" class="hold hold-fail" id="hold-fail"><i></i><span>長按 失敗</span></button>
+      <button type="button" class="hold hold-pass" id="hold-pass"><i></i><span>長按 PASS</span></button>
+      <button type="button" class="exit" id="hold-end"><i></i><span>長按結束</span></button>
+      <div class="flash" id="flash" aria-hidden="true"><span></span></div>
+      <div class="cover" id="cover" hidden>
+        <strong id="cover-title"></strong>
+        <button type="button" class="hold" id="hold-reveal"><i></i><span>隊友長按這裡看題目</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="summary" class="screen results" hidden>
+    <header class="results-top">
+      <h2>不要做挑戰</h2>
+      <p class="results-score"><strong id="summary-fails"></strong><span>次失敗</span></p>
+    </header>
+    <div class="results-lists" id="summary-lists"></div>
+    <footer class="results-actions">
+      <button type="button" class="pill pill-main" id="again">再玩一次</button>
+      <a class="pill dont-home" href="../">回首頁</a>
+    </footer>
+  </section>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

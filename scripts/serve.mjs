@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = normalize(fileURLToPath(new URL('..', import.meta.url)));
 const PORT = Number(process.env.PORT) || 8080;
-const PUBLIC = new Set(['index.html', 'sw.js', 'manifest.webmanifest', 'css', 'js', 'data', 'fonts', 'icons', 'vendor']);
+const PUBLIC = new Set(['index.html', 'sw.js', 'manifest.webmanifest', 'css', 'js', 'data', 'fonts', 'icons', 'vendor', 'dont']);
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json',
@@ -15,7 +15,7 @@ const TYPES = {
 };
 
 function resolvePath(url) {
-  const path = decodeURIComponent(new URL(url, 'http://localhost').pathname).slice(1) || 'index.html';
+  const path = decodeURIComponent(new URL(url, 'http://localhost').pathname).slice(1).replace(/(^|\/)$/, '$1index.html');
   const file = normalize(join(ROOT, path));
   const isPublic = file.startsWith(ROOT) && PUBLIC.has(file.slice(ROOT.length).split(sep)[0]);
   return isPublic ? file : null;

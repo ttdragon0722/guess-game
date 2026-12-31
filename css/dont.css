@@ -1,0 +1,25 @@
+/* 不要做挑戰:所有操作都是長按,避免手機倒下時誤觸 */
+.dont-setup { display: flex; flex-direction: column; gap: 22px; background: #e3002b; color: #fff; }
+.dont-setup > * { width: 100%; max-width: 560px; margin-inline: auto; }
+.dont-setup h1 { font-size: clamp(44px, 14vw, 72px); line-height: 1.1; }
+.dont-setup ol { display: grid; gap: 14px; margin-block: 0; padding-left: 1.4em; font-size: 21px; line-height: 1.5; }
+.dont-setup p { font-size: 18px; line-height: 1.6; }
+.dont-setup .pill { min-height: 66px; margin-top: auto; border-radius: 33px; font-size: 24px; }
+.dont-setup .pill:disabled { opacity: .5; }
+.dont-back { display: flex; align-items: center; min-height: 44px; color: inherit; font-size: 18px; }
+
+.dont-stage .word-area { top: calc(var(--inset-top) + 92px); bottom: 104px; }
+.dont-label { position: absolute; top: calc(var(--inset-top) + 44px); left: 0; right: 0; font-size: 40px; line-height: 1.1; text-align: center; }
+.hold { position: absolute; bottom: 14px; height: 78px; border-radius: 26px; font-size: 26px; overflow: hidden; touch-action: none; }
+.hold i { position: absolute; inset: 0; background: rgb(28 15 69 / .45); transform: scaleX(0); transform-origin: left; }
+.hold span { position: relative; pointer-events: none; }
+.hold-fail { left: calc(var(--inset-left) + 34px); width: calc(50% - var(--inset-left) - 42px); background: #e3002b; color: #fff; box-shadow: 0 0 0 3px #fff; }
+.hold-pass { right: calc(var(--inset-right) + 34px); width: calc(50% - var(--inset-right) - 42px); background: var(--paper); color: var(--ink); }
+.flash[data-result='fail'] { background: #e3002b; color: #fff; }
+
+.cover { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 24px; background: var(--ink); color: #fff; text-align: center; }
+.cover strong { font-size: 54px; font-weight: inherit; line-height: 1.2; }
+.cover .hold { position: relative; bottom: auto; min-width: 360px; padding: 0 28px; background: var(--sun); color: var(--ink); }
+
+.results .is-fail { background: #e3002b; color: #fff; }
+.dont-home { display: grid; place-items: center; color: inherit; text-decoration: none; }
